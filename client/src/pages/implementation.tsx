@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { LearningModal } from '@/components/learning/learning-modal';
 
 interface Task {
   id: string;
@@ -20,6 +21,8 @@ interface Task {
 
 export default function Implementation() {
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
+  const [learningModalOpen, setLearningModalOpen] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState<string>('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -96,7 +99,7 @@ export default function Implementation() {
     }
   ];
 
-  const displayTasks: Task[] = tasks.length > 0 ? tasks as Task[] : mockTasks;
+  const displayTasks: Task[] = Array.isArray(tasks) && tasks.length > 0 ? tasks as Task[] : mockTasks;
   const filteredTasks = selectedPriority === 'all' 
     ? displayTasks 
     : displayTasks.filter((task: Task) => task.priority === selectedPriority);
@@ -108,6 +111,11 @@ export default function Implementation() {
   const handleTaskStatusChange = (taskId: string, completed: boolean) => {
     const newStatus = completed ? 'completed' : 'pending';
     updateTaskMutation.mutate({ taskId, status: newStatus });
+  };
+
+  const handleLearnClick = (taskTitle: string) => {
+    setSelectedTopic(taskTitle);
+    setLearningModalOpen(true);
   };
 
   const getPriorityColor = (priority: string) => {
@@ -243,6 +251,15 @@ export default function Implementation() {
                     </div>
                     
                     <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => handleLearnClick(task.title)}
+                        data-testid={`button-learn-task-${task.id}`}
+                      >
+                        <i className="fas fa-graduation-cap mr-1"></i>
+                        Aprenda
+                      </Button>
                       {task.status !== 'completed' && (
                         <Button size="sm" variant="outline" data-testid={`button-start-task-${task.id}`}>
                           {task.status === 'in_progress' ? 'Continuar' : 'Iniciar'}
@@ -280,6 +297,13 @@ export default function Implementation() {
           Exportar Lista
         </Button>
       </div>
+
+      {/* Learning Modal */}
+      <LearningModal
+        isOpen={learningModalOpen}
+        onClose={() => setLearningModalOpen(false)}
+        topic={selectedTopic}
+      />
     </div>
   );
 }

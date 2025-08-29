@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertSeoAnalysisSchema, insertSeoStrategySchema, insertSeoTaskSchema } from "@shared/schema";
-import { generateSeoStrategy, analyzeCompetitor, generateContentIdeas } from "./services/openai";
+import { generateSeoStrategy, generateLearningContent } from "./services/gemini";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Create SEO Analysis
@@ -52,10 +52,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const strategy = await generateSeoStrategy(
-        businessDescription,
+        analysis.answers as any,
         analysis.scores as any,
-        analysis.maturityLevel,
-        analysis.strategicFocus
+        analysis.maturityLevel
       );
 
       const savedStrategy = await storage.createSeoStrategy({
@@ -63,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         keywords: strategy.keywords,
         contentPlan: strategy.contentPlan,
         technicalActions: strategy.technicalActions,
-        timeline: null,
+        timeline: strategy.timeline,
         aiRecommendations: strategy.recommendations
       });
 
@@ -87,25 +86,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Analyze competitor
-  app.post("/api/analyze-competitor", async (req, res) => {
+  // Generate learning content
+  app.post("/api/learning-content", async (req, res) => {
     try {
-      const { websiteUrl, businessDescription } = req.body;
-      const analysis = await analyzeCompetitor(websiteUrl, businessDescription);
-      res.json(analysis);
+      const { topic } = req.body;
+      if (!topic) {
+        return res.status(400).json({ error: "Tópico é obrigatório" });
+      }
+      
+      const learningContent = await generateLearningContent(topic);
+      res.json(learningContent);
     } catch (error) {
-      res.status(500).json({ error: "Erro ao analisar concorrente: " + (error as Error).message });
-    }
-  });
-
-  // Generate content ideas
-  app.post("/api/content-ideas", async (req, res) => {
-    try {
-      const { targetKeywords, businessNiche, contentGoal } = req.body;
-      const ideas = await generateContentIdeas(targetKeywords, businessNiche, contentGoal);
-      res.json(ideas);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao gerar ideias de conteúdo: " + (error as Error).message });
+      res.status(500).json({ error: "Erro ao gerar conteúdo educativo: " + (error as Error).message });
     }
   });
 
