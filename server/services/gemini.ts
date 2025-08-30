@@ -188,16 +188,24 @@ export interface LearningContent {
 export async function generateLearningContent(topic: string): Promise<LearningContent> {
   try {
     const prompt = `
-Como especialista em SEO e educação digital, crie um guia didático completo sobre: "${topic}"
+Como especialista em SEO moderno baseado nas diretrizes de 2025, crie um guia didático completo sobre: "${topic}"
+
+CONTEXTO IMPORTANTE - SEO MODERNO:
+- Foque no framework E-E-A-T (Experiência, Expertise, Autoridade, Confiabilidade)
+- Priorize Core Web Vitals: LCP < 2.5s, FID < 100ms, CLS < 0.1
+- Conteúdo deve ser útil, aprofundado (1500+ palavras quando relevante)
+- Evite táticas "black hat" como keyword stuffing ou compra de links
+- Google usa indexação mobile-first
+- IA é aceita se o conteúdo for útil e seguir E-E-A-T
 
 O guia deve ser em português brasileiro e incluir:
 
-1. DESCRIÇÃO: O que é e por que é importante para SEO
-2. PASSOS DETALHADOS: Como implementar/configurar (máximo 8 passos)
-3. DICAS PRÁTICAS: Tips importantes para cada etapa
-4. RECURSOS: Links úteis oficiais e ferramentas
-5. TEMPO ESTIMADO: Quanto tempo leva para implementar
-6. DIFICULDADE: Iniciante, Intermediário ou Avançado
+1. DESCRIÇÃO: O que é, por que é crítico para SEO moderno, e como se relaciona com E-E-A-T
+2. PASSOS DETALHADOS: Como implementar seguindo melhores práticas de 2025 (máximo 8 passos)
+3. DICAS PRÁTICAS: Tips baseados em diretrizes oficiais do Google
+4. RECURSOS: Links oficiais do Google e ferramentas confiáveis
+5. TEMPO ESTIMADO: Tempo realista para implementação
+6. DIFICULDADE: Baseada na complexidade técnica real
 
 Formate como JSON válido seguindo esta estrutura:
 {
