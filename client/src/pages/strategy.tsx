@@ -17,11 +17,32 @@ export default function Strategy() {
 
   const generateStrategyMutation = useMutation({
     mutationFn: async ({ businessDescription }: { businessDescription: string }) => {
-      const response = await apiRequest('POST', '/api/generate-strategy', {
-        analysisId: 'mock-analysis-id', // In real app, get from context
+      // Create mock analysis first, then generate strategy
+      const analysisResponse = await apiRequest('POST', '/api/seo-analysis', {
+        answers: {
+          websiteUrl: 'https://exemplo.com',
+          businessDescription: businessDescription,
+          targetAudience: 'Público geral',
+          mainGoals: ['Aumentar tráfego', 'Melhorar conversões']
+        },
+        scores: {
+          technical: 65,
+          content: 70,
+          authority: 45,
+          user_experience: 75
+        },
+        maturityLevel: 'Intermediário',
+        strategicFocus: 'Conteúdo e técnico',
+        estimatedTime: '3-4 meses'
+      });
+      
+      const analysis = await analysisResponse.json();
+      
+      const strategyResponse = await apiRequest('POST', '/api/generate-strategy', {
+        analysisId: analysis.id,
         businessDescription
       });
-      return response.json();
+      return strategyResponse.json();
     },
     onSuccess: (data) => {
       setStrategy(data);
